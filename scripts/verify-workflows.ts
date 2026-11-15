@@ -6,7 +6,7 @@ import {
   paymentVerificationState,
   type PaymentVerification,
 } from "../app/lib/paymentVerification";
-import { stripeConfiguration } from "../app/lib/stripeConfiguration.server";
+import { sandboxPublishableKey, stripeConfiguration } from "../app/lib/stripeConfiguration.server";
 
 loadEnvConfig(process.cwd(), true);
 const workflowNames = {
@@ -360,7 +360,7 @@ const main = async () => {
     if (!intent.client_secret)
       throw new Error("The payment has no client secret.");
     const browserStripe = new Stripe(
-      process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!,
+      sandboxPublishableKey()!,
       {
         apiVersion: "2026-06-24.dahlia",
         timeout: 10_000,

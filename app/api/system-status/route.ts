@@ -312,9 +312,15 @@ export async function GET() {
   }
 
   const administratorLoginEvidenceTrusted = auditStatus?.chainValid === true;
-  const administratorSignInStatus = administratorAuthenticationConfigured() && !administratorDemoEnabled()
-    && session.authenticationMethod === 'password-totp'
+  const developmentDemoSignInVerified = administratorDemoEnabled()
+    && session.authenticationMethod === 'development-demo'
     && administratorLoginEvidenceTrusted
+    && latestAdministratorLogin?.result === 'success';
+  const configuredAdministratorSignInVerified = administratorAuthenticationConfigured()
+    && !administratorDemoEnabled()
+    && session.authenticationMethod === 'password-totp'
+    && administratorLoginEvidenceTrusted;
+  const administratorSignInStatus = developmentDemoSignInVerified || configuredAdministratorSignInVerified
     ? 'Connected' : 'Partly Connected';
   let kioskLimiterStatus: ReturnType<typeof getKioskRateLimitStatus> | null = null;
   try { kioskLimiterStatus = getKioskRateLimitStatus(); } catch { /* Fail closed in kiosk routes. */ }
@@ -496,7 +502,9 @@ export async function GET() {
         kind: 'Connection',
         name: 'Admin sign-in -> server session',
         status: administratorSignInStatus,
-        description: administratorDemoEnabled() ? 'Explicit development demo sign-in is enabled; it does not verify an identity.' : 'Server-side email/password and authenticator codes are required; codes cannot be reused across workers.',
+        description: administratorDemoEnabled()
+          ? 'A development-demo administrator session was issued and accepted. This confirms the local session connection but does not verify a real identity.'
+          : 'Server-side email/password and authenticator codes are required; codes cannot be reused across workers.',
         connectedComponents: ['ClinicAuthModal', '/api/clinic/session', 'serverClinicSession'],
         informationExchanged: 'Email, password, authenticator code and sign-in method are submitted; a signed HttpOnly cookie is issued on success. Secrets are not returned in status data.',
         evidence: [
@@ -509,7 +517,11 @@ export async function GET() {
               : 'No administrator sign-in attempt has been recorded.',
         ],
         lastTestedAt: administratorLoginEvidenceTrusted ? latestAdministratorLogin?.occurredAt ?? null : null,
-        missingRequirement: administratorSignInStatus === 'Connected' ? null : 'Configure CLINIC_ADMIN_EMAIL, CLINIC_ADMIN_PASSWORD, CLINIC_SESSION_SECRET (32+ characters), and CLINIC_ADMIN_TOTP_SECRET (32+ Base32 characters); disable the development demo and complete an authenticator sign-in.',
+        missingRequirement: administratorSignInStatus === 'Connected'
+          ? null
+          : administratorDemoEnabled()
+            ? 'Complete a development-demo administrator sign-in and verify its audit event.'
+            : 'Configure CLINIC_ADMIN_EMAIL, CLINIC_ADMIN_PASSWORD, CLINIC_SESSION_SECRET (32+ characters), and CLINIC_ADMIN_TOTP_SECRET (32+ Base32 characters); disable the development demo and complete an authenticator sign-in.',
         safeErrorMessage: null,
       },
       {

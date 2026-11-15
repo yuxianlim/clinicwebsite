@@ -1,4 +1,12 @@
-:80 {
+{
+  auto_https off
+  servers {
+    trusted_proxies static 192.168.60.102/32
+    client_ip_headers X-Forwarded-For X-Real-IP
+  }
+}
+
+http://aven.sean.tcmusa.ai {
   log {
     output stdout
     format json
@@ -31,4 +39,8 @@
     Referrer-Policy no-referrer
     X-Frame-Options DENY
   }
+}
+
+:80 {
+  respond "Unknown staging host" 404
 }
