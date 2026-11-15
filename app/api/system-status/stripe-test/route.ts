@@ -5,6 +5,7 @@ import {
   verifyAdminSession,
 } from '@/app/lib/serverClinicSession';
 import { recordStripeApiConnectivityCheck } from '@/app/lib/auditStore.server';
+import { restrictedFictionalStagingEnabled } from '@/app/lib/deploymentMode';
 
 export const runtime = 'nodejs';
 
@@ -14,8 +15,8 @@ export async function POST() {
     return Response.json({ error: 'Administrator access required.' }, { status: 403 });
   }
 
-  if (process.env.NODE_ENV === 'production') {
-    return Response.json({ error: 'This test-mode connectivity check is available only in development.' }, { status: 403 });
+  if (process.env.NODE_ENV === 'production' && !restrictedFictionalStagingEnabled()) {
+    return Response.json({ error: 'This test-mode connectivity check is available only in development or restricted fictional staging.' }, { status: 403 });
   }
 
   const secretKey = process.env.STRIPE_SECRET_KEY ?? '';

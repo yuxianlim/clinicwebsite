@@ -27,6 +27,7 @@ import {
   normalizeHealthProbe,
   type IntegrationSimulationTarget,
 } from '@/app/lib/externalIntegrations.server';
+import { restrictedFictionalStagingEnabled } from '@/app/lib/deploymentMode';
 
 export const runtime = 'nodejs';
 
@@ -367,7 +368,7 @@ export async function GET() {
     : !stripeTestKeysConfigured || !stripeConnectivityFresh
       ? 'Unknown'
       : latestStripeApiConnectivityCheck?.result === 'success' ? 'Connected' : 'Failed';
-  const stripeTestAvailable = process.env.NODE_ENV !== 'production'
+  const stripeTestAvailable = (process.env.NODE_ENV !== 'production' || restrictedFictionalStagingEnabled())
     && stripeTestKeysConfigured;
   const integrationSimulation = (target: IntegrationSimulationTarget) => latestIntegrationSimulationChecks.get(target) ?? null;
   const simulationEvidence = (target: IntegrationSimulationTarget) => {
