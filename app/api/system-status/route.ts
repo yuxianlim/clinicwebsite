@@ -187,8 +187,13 @@ const probeHealthEndpoint = async (
   let healthUrl: URL;
   try {
     healthUrl = new URL(endpoint);
+    const restrictedStagingPrivateProbe = restrictedFictionalStagingEnabled()
+      && healthUrl.protocol === 'http:'
+      && healthUrl.hostname === '192.168.60.141'
+      && healthUrl.port === '9180';
     const protocolAllowed = healthUrl.protocol === 'https:'
-      || (process.env.NODE_ENV !== 'production' && healthUrl.protocol === 'http:');
+      || (process.env.NODE_ENV !== 'production' && healthUrl.protocol === 'http:')
+      || restrictedStagingPrivateProbe;
     if (!protocolAllowed || healthUrl.username || healthUrl.password || healthUrl.search || healthUrl.hash) {
       throw new Error('Invalid health endpoint URL.');
     }
