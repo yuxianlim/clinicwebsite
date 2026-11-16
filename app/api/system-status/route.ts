@@ -361,16 +361,11 @@ export async function GET() {
     && stripePublishableKey.startsWith('pk_test_')
     || stripeSecretKey.startsWith('sk_live_')
     && stripePublishableKey.startsWith('pk_live_');
-  const stripeConnectivityFresh = Boolean(
-    latestStripeApiConnectivityCheck
-    && latestStripeApiConnectivityCheck.mode === 'test'
-    && Date.now() - new Date(latestStripeApiConnectivityCheck.checkedAt).getTime() <= 15 * 60 * 1000,
-  );
   const stripeTestKeysConfigured = stripeSecretKey.startsWith('sk_test_')
     && stripePublishableKey.startsWith('pk_test_');
   const stripeSetupStatus = !paymentsConfigured || !stripeModesMatch
     ? 'Failed'
-    : !stripeTestKeysConfigured || !stripeConnectivityFresh
+    : !stripeTestKeysConfigured || !latestStripeApiConnectivityCheck
       ? 'Unknown'
       : latestStripeApiConnectivityCheck?.result === 'success' ? 'Connected' : 'Failed';
   const stripeTestAvailable = (process.env.NODE_ENV !== 'production' || restrictedFictionalStagingEnabled())
@@ -757,8 +752,8 @@ export async function GET() {
           : stripeSetupStatus === 'Failed'
             ? !paymentsConfigured
               ? 'Required Stripe key variables are not both present.'
-              : stripeConnectivityFresh
-                ? 'Stripe test-mode connectivity or safe cancellation failed.'
+              : latestStripeApiConnectivityCheck
+                ? 'The most recent Stripe test-mode connectivity or safe cancellation check failed.'
                 : 'Stripe key configuration is incomplete or inconsistent.'
             : stripeTestKeysConfigured
               ? latestStripeApiConnectivityCheck
@@ -770,7 +765,7 @@ export async function GET() {
         evidence: [
           stripeSetupStatus === 'Connected' && latestStripeApiConnectivityCheck
             ? `A test-mode PaymentIntent was created and canceled at ${latestStripeApiConnectivityCheck.checkedAt}; no payment was collected.`
-            : stripeSetupStatus === 'Failed' && stripeConnectivityFresh
+            : stripeSetupStatus === 'Failed' && latestStripeApiConnectivityCheck
               ? 'The latest safe test-mode connectivity check failed; provider error details are not exposed.'
               : latestStripeApiConnectivityCheck
                 ? `Previous check: ${latestStripeApiConnectivityCheck.result} at ${latestStripeApiConnectivityCheck.checkedAt}. It is outside the 15-minute freshness window; stored payment and enrollment evidence is unchanged.`
