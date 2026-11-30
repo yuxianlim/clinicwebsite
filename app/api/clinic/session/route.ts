@@ -1,5 +1,5 @@
-import path from 'node:path';
 import { administratorAuthenticationConfigured, administratorDemoEnabled, verifyAdministratorCredentials } from '@/app/lib/adminAuthentication.server';
+import { databasePath } from '@/app/lib/databasePaths.server';
 import { SharedRateLimiter } from '@/app/lib/sharedRateLimit.server';
 import { cookies } from 'next/headers';
 import { recordServerAuditEvent } from '@/app/lib/auditStore.server';
@@ -22,7 +22,7 @@ const recordAdministratorLogin = (action: 'Administrator login succeeded' | 'Adm
 export async function POST(request: Request) {
   try {
     const limiter = loginLimiterState.clinicLoginLimiter ??= new SharedRateLimiter(
-      process.env.CLINIC_LOGIN_RATE_LIMIT_DB_PATH ?? path.join(process.cwd(), '.data', 'clinic-login-limits.sqlite'), 8, 60_000,
+      databasePath('CLINIC_LOGIN_RATE_LIMIT_DB_PATH', 'clinic-login-limits.sqlite'), 8, 60_000,
     );
     if (limiter.consume('administrator-login')) {
       return Response.json({ error: 'Too many sign-in attempts. Please retry later.' }, { status: 429, headers: { 'Retry-After': '60' } });
