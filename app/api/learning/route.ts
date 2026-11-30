@@ -1,9 +1,9 @@
 import { cookies } from 'next/headers';
 import { createHash } from 'node:crypto';
-import path from 'node:path';
 import Stripe from 'stripe';
 import { sandboxPublishableKey, stripeConfiguration } from '@/app/lib/stripeConfiguration.server';
 import { SharedRateLimiter } from '@/app/lib/sharedRateLimit.server';
+import { databasePath } from '@/app/lib/databasePaths.server';
 import { authenticateLearner, createLearner, endLearnerSession, learnerCookie, learnerFromToken, learningAccount, learningDemoEnabled, LearningError, linkLearningIntent, recordLearningWatch, reserveLearningPurchase, startLearnerSession, submitLearningExam } from '@/app/lib/learningStore.server';
 
 export const runtime = 'nodejs';
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     const sessionToken = await token();
     if (action === 'register' || action === 'signin') {
       const limiter = limiterState.learningLimiter ??= new SharedRateLimiter(
-        process.env.CLINIC_LOGIN_RATE_LIMIT_DB_PATH ?? path.join(process.cwd(), '.data', 'clinic-login-limits.sqlite'), 10, 60_000);
+        databasePath('CLINIC_LOGIN_RATE_LIMIT_DB_PATH', 'clinic-login-limits.sqlite'), 10, 60_000);
       const bucket = createHash('sha256').update(value('email').trim().toLowerCase()).digest('hex');
       if (limiter.consume(`learning:${bucket}`) || limiter.consume('learning:global'))
         return Response.json({ error: 'Too many sign-in attempts. Wait a minute and retry.' }, { status: 429, headers });
