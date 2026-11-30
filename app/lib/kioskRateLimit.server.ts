@@ -1,11 +1,10 @@
-import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { SharedRateLimiter } from './sharedRateLimit.server';
+import { databasePath } from './databasePaths.server';
 
 const state = globalThis as typeof globalThis & { clinicKioskLimiter?: SharedRateLimiter };
 const getLimiter = () => state.clinicKioskLimiter ??= new SharedRateLimiter(
-  process.env.KIOSK_RATE_LIMIT_DB_PATH
-    ?? path.join(process.cwd(), '.data', 'clinic-rate-limits.sqlite'),
+  databasePath('KIOSK_RATE_LIMIT_DB_PATH', 'clinic-rate-limits.sqlite'),
   8,
   60_000,
 );
