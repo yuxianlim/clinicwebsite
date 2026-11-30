@@ -7,6 +7,7 @@ import { findClinicPatientByLastFour, findClinicPatientForBooking } from './audi
 import { normalizePhone, type Patient } from './clinicData';
 import type { Appointment } from '@/app/context/BookingContext';
 import { isDemoBookingBlocked } from './demoBilling.server';
+import { applySqliteMigrations } from './databaseMigrations.server';
 
 const databasePath = process.env.CLINIC_APPOINTMENTS_DB_PATH
   ? path.resolve(process.env.CLINIC_APPOINTMENTS_DB_PATH)
@@ -82,6 +83,13 @@ const getDatabase = () => {
       ON appointments (appointment_date, appointment_time, practitioner)
       WHERE status = 'scheduled';
   `);
+  applySqliteMigrations(database, [{ id: 'appointments-001-query-indexes', sql: `
+    CREATE INDEX IF NOT EXISTS appointments_patient_date ON appointments(patient_id, appointment_date);
+    CREATE INDEX IF NOT EXISTS appointments_date_practitioner_status ON appointments(appointment_date, practitioner, status);
+    CREATE INDEX IF NOT EXISTS kiosk_checkin_tokens_expires_at ON kiosk_checkin_tokens(expires_at);
+    CREATE INDEX IF NOT EXISTS kiosk_checkin_tokens_appointment_id ON kiosk_checkin_tokens(appointment_id);
+  ` }]);
+  database.exec('PRAGMA foreign_keys = ON;');
   return database;
 };
 
@@ -353,3 +361,4 @@ export const cancelAppointment = (id: string): Appointment => {
     throw error;
   }
 };
+

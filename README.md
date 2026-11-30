@@ -1,43 +1,43 @@
-# 中医诊所网站
+# ä¸­åŒ»è¯Šæ‰€ç½‘ç«™
 
-这是一个现代的中医诊所单页响应式网站，使用 Next.js 和 Tailwind CSS 构建。
+è¿™æ˜¯ä¸€ä¸ªçŽ°ä»£çš„ä¸­åŒ»è¯Šæ‰€å•é¡µå“åº”å¼ç½‘ç«™ï¼Œä½¿ç”¨ Next.js å’Œ Tailwind CSS æž„å»ºã€‚
 
-## 功能特点
+## åŠŸèƒ½ç‰¹ç‚¹
 
-- 现代、优雅、简约的设计
-- 粘性导航栏
-- 平滑滚动
-- 移动优先响应式设计
-- 预约挂号表单
-- 服务与治疗介绍
-- 医师介绍
-- 患者评价（可滚动查看）
-- 地点与营业时间
+- çŽ°ä»£ã€ä¼˜é›…ã€ç®€çº¦çš„è®¾è®¡
+- ç²˜æ€§å¯¼èˆªæ 
+- å¹³æ»‘æ»šåŠ¨
+- ç§»åŠ¨ä¼˜å…ˆå“åº”å¼è®¾è®¡
+- é¢„çº¦æŒ‚å·è¡¨å•
+- æœåŠ¡ä¸Žæ²»ç–—ä»‹ç»
+- åŒ»å¸ˆä»‹ç»
+- æ‚£è€…è¯„ä»·ï¼ˆå¯æ»šåŠ¨æŸ¥çœ‹ï¼‰
+- åœ°ç‚¹ä¸Žè¥ä¸šæ—¶é—´
 
-## 技术栈
+## æŠ€æœ¯æ ˆ
 
 - Next.js 16
 - React
 - TypeScript
 - Tailwind CSS
 
-## 运行项目
+## è¿è¡Œé¡¹ç›®
 
-首先，安装依赖：
+é¦–å…ˆï¼Œå®‰è£…ä¾èµ–ï¼š
 
 ```bash
 npm install
 ```
 
-然后，启动开发服务器：
+ç„¶åŽï¼Œå¯åŠ¨å¼€å‘æœåŠ¡å™¨ï¼š
 
 ```bash
 npm run dev
 ```
 
-打开 [http://localhost:3000](http://localhost:3000) 查看结果。
+æ‰“å¼€ [http://localhost:3000](http://localhost:3000) æŸ¥çœ‹ç»“æžœã€‚
 
-## 构建生产版本
+## æž„å»ºç”Ÿäº§ç‰ˆæœ¬
 
 ```bash
 npm run build
@@ -135,15 +135,17 @@ Use `npm ci`, `npm test`, `npm run lint`, and `npm run build` with Node.js 22.16
 
 `npm test` creates disposable databases and generated local credentials. It covers authenticated administration, booking conflicts, kiosk check-in/replay, rate-limit contention across independent processes, local webhook signature/enrollment fixtures, and backup/restore integrity. It never contacts Stripe, an identity provider, a scanner, or monitoring infrastructure; test results are not provider-connectivity evidence.
 
-`npm run backup` snapshots the existing audit and appointment databases using SQLite's online backup API, includes committed WAL contents, restores isolated copies, and verifies integrity and the audit chain. Output is under `CLINIC_BACKUP_DIR` (default `.data/backups`) with owner-only permissions, a manifest, and SHA-256 checksums. It does not replace working databases. Use a maintenance window to ensure consistency between the two databases. Auth/limiter stores are ephemeral security state and are not restored by this command; after disaster recovery, rotate the session and TOTP secrets before accepting sign-ins so old sessions/codes cannot be replayed.
+`npm run backup` snapshots all five SQLite stores (audit, appointments, authentication replay state, login limits, and kiosk limits) using SQLite's online backup API, includes committed WAL contents, restores isolated copies, and verifies integrity and the audit chain. Output is under `CLINIC_BACKUP_DIR` (default `.data/backups`) with owner-only permissions, a manifest, and SHA-256 checksums. It does not replace working databases. Use a maintenance window to ensure cross-database consistency. After disaster recovery, rotate session and TOTP secrets before accepting sign-ins so previously issued sessions or codes cannot be replayed.
 
-`npm run restore -- <snapshot-directory> <new-recovery-directory>` verifies checksums, database integrity and the audit chain, then restores into a new directory only. It refuses an existing destination. Stop every application worker before switching `AUDIT_LOG_DB_PATH` and `CLINIC_APPOINTMENTS_DB_PATH` to the recovered files. Protect and inspect the recovery directory before resuming service. Configure encrypted off-host storage, backup scheduling, retention, and recovery on another host before claiming disaster recovery. The dashboard reports a recent local verification as Partly Connected and never claims that a local snapshot alone completes managed recovery.
+`npm run restore -- <snapshot-directory> <new-recovery-directory>` verifies checksums, database integrity and the audit chain for all five stores, then restores into a new directory only. It refuses an existing destination. Stop every application worker before switching all five database path variables to the recovered files. Protect and inspect the recovery directory before resuming service. Configure encrypted off-host storage, backup scheduling, retention, and recovery on another host before claiming disaster recovery. The dashboard reports a recent local verification as Partly Connected and never claims that a local snapshot alone completes managed recovery.
+
+Every SQLite store maintains a `schema_migrations` ledger with a stable migration identifier, SHA-256 checksum, and UTC application timestamp. Migrations are additive and transactional; a changed checksum fails closed instead of silently rewriting an applied migration.
 
 See [SYSTEM_STATUS_RUNBOOK.md](SYSTEM_STATUS_RUNBOOK.md) for the remaining integration requirements and the checks completed in this environment.
 
 ## Responsive UI checks
 
-`npm run test:ui` runs Chromium checks at 320, 390, 768, 1024 and 1440 pixels wide, plus an 844×390 landscape phone. It covers the public site, booking/sign-in/detail dialogs, all kiosk states, and every dashboard section. Checks include document overflow, dialog bounds and keyboard focus, long names/IDs, mobile navigation, status search and expanded evidence. Management and kiosk layout fixtures are fictional browser responses; these checks do not claim provider connectivity or change clinic records.
+`npm run test:ui` runs Chromium checks at 320, 390, 768, 1024 and 1440 pixels wide, plus an 844Ã—390 landscape phone. It covers the public site, booking/sign-in/detail dialogs, all kiosk states, and every dashboard section. Checks include document overflow, dialog bounds and keyboard focus, long names/IDs, mobile navigation, status search and expanded evidence. Management and kiosk layout fixtures are fictional browser responses; these checks do not claim provider connectivity or change clinic records.
 
 The runner uses system Chromium when available, or `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. Otherwise install the standard browser with `npx playwright install chromium`. Stop an existing Next.js development server before running the checks, because Next.js uses a development build lock. The test server uses isolated database paths; its fixture database directory is removed afterward. Screenshots are saved under ignored `test-results/responsive` directories.
 
@@ -182,3 +184,4 @@ The CEU dashboard now recognizes successful handler setup from an atomic pending
 ## NFC reader and local demo alerts
 
 The chosen NFC reader is the ACS ACR1252U. The kiosk now supports a fictional card-token input path through appointment access and stored check-in; this is distinct from physical PC/SC reader access, which still needs the connected Windows device and a native bridge. The selected NTAG213 cards can be exercised through an explicitly simulated ACR1252U tap. Run demo setup supplies a separate card-test patient/token and a local alert-inbox event. The protected local inbox stores allowlisted operational demo events with matching receipts, without contacting external notification services. See [NFC_AND_BILLING_REQUIREMENTS.md](NFC_AND_BILLING_REQUIREMENTS.md) for the implemented clinic rules, demo staff credentials and live deployment requirements.
+
