@@ -7,12 +7,12 @@ import { backup, DatabaseSync } from 'node:sqlite';
 import { digest, sourceFingerprint, type BackupSources, type BackupReceipt } from './backupStatus.server';
 export { backupSources, backupDirectory } from './backupStatus.server';
 
-export const verifyDatabaseSnapshot = (file: string, audit: boolean) => {
+export const verifyDatabaseSnapshot = (file: string, kind: keyof BackupSources) => {
   const database = new DatabaseSync(file, { readOnly: true });
   try {
     const checks = database.prepare('PRAGMA integrity_check').all();
     if (checks.length !== 1 || Object.values(checks[0])[0] !== 'ok') throw new Error('Backup integrity check failed.');
-    if (audit) {
+    if (kind === 'audit') {
       const rows = database.prepare('SELECT * FROM audit_log ORDER BY sequence').all();
       let previousHash = 'GENESIS';
       for (const row of rows) {
@@ -25,8 +25,12 @@ export const verifyDatabaseSnapshot = (file: string, audit: boolean) => {
         if (row.previous_hash !== previousHash || row.entry_hash !== hash) throw new Error('Backup audit-chain verification failed.');
         previousHash = hash;
       }
-    } else {
+    } else if (kind === 'appointments') {
       database.prepare('SELECT count(*) FROM appointments').get();
+    } else if (kind === 'auth') {
+      database.prepare('SELECT count(*) FROM consumed_admin_totp').get();
+    } else {
+      database.prepare('SELECT count(*) FROM request_attempts').get();
     }
   } finally {
     database.close();
@@ -55,7 +59,7 @@ export const createVerifiedBackup = async (sources: BackupSources, outputRoot: s
       const restorePath = path.join(restored, name);
       copyFileSync(target, restorePath);
       chmodSync(restorePath, 0o600);
-      verifyDatabaseSnapshot(restorePath, kind === 'audit');
+      verifyDatabaseSnapshot(restorePath, kind as keyof BackupSources);
       files.push({ name, sha256: digest(readFileSync(/* turbopackIgnore: true */ target)) });
     }
     const receipt: BackupReceipt = {
@@ -76,23 +80,25 @@ export const createVerifiedBackup = async (sources: BackupSources, outputRoot: s
 /** Restore into a NEW directory only; switching the application to it is a separate operation. */
 export const restoreVerifiedBackup = (sourceDirectory: string, destination: string) => {
   const receipt = JSON.parse(readFileSync(path.join(sourceDirectory, 'manifest.json'), 'utf8')) as BackupReceipt;
-  if (receipt.restoredAndVerified !== true || !Array.isArray(receipt.files) || receipt.files.length !== 2) throw new Error('Invalid backup manifest.');
-  for (const name of ['audit.sqlite', 'appointments.sqlite']) {
+  const names = ['audit.sqlite', 'appointments.sqlite', 'auth.sqlite', 'loginLimits.sqlite', 'kioskLimits.sqlite'] as const;
+  if (receipt.restoredAndVerified !== true || !Array.isArray(receipt.files) || receipt.files.length !== names.length) throw new Error('Invalid backup manifest.');
+  for (const name of names) {
     const entry = receipt.files.find((file) => file.name === name);
     if (!entry || digest(readFileSync(path.join(sourceDirectory, name))) !== entry.sha256) throw new Error('Backup checksum verification failed.');
-    verifyDatabaseSnapshot(path.join(sourceDirectory, name), name === 'audit.sqlite');
+    verifyDatabaseSnapshot(path.join(sourceDirectory, name), name.replace('.sqlite', '') as keyof BackupSources);
   }
   // No recursive flag: an existing directory is refused without changing its contents.
   mkdirSync(destination, { mode: 0o700 });
   try {
-    for (const name of ['audit.sqlite', 'appointments.sqlite']) {
+    for (const name of names) {
       const target = path.join(destination, name);
       copyFileSync(path.join(sourceDirectory, name), target);
       chmodSync(target, 0o600);
-      verifyDatabaseSnapshot(target, name === 'audit.sqlite');
+      verifyDatabaseSnapshot(target, name.replace('.sqlite', '') as keyof BackupSources);
     }
   } catch (error) {
     rmSync(destination, { recursive: true, force: true });
     throw error;
   }
 };
+
