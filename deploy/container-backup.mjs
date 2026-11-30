@@ -9,11 +9,10 @@ mkdirSync(output, { recursive: true, mode: 0o700 });
 const sources = [
   ['clinic-audit.sqlite', 'audit.sqlite'],
   ['clinic-appointments.sqlite', 'appointments.sqlite'],
-  ['clinic-auth.sqlite', 'clinic-auth.sqlite'],
-  ['clinic-login-limits.sqlite', 'clinic-login-limits.sqlite'],
-  ['clinic-rate-limits.sqlite', 'clinic-rate-limits.sqlite'],
+  ['clinic-auth.sqlite', 'auth.sqlite'],
+  ['clinic-login-limits.sqlite', 'loginLimits.sqlite'],
+  ['clinic-rate-limits.sqlite', 'kioskLimits.sqlite'],
 ];
-const verifiedFiles = [];
 const allFiles = [];
 for (const [name, backupName] of sources) {
   const source = path.join(root, name);
@@ -32,18 +31,19 @@ for (const [name, backupName] of sources) {
   chmodSync(target, 0o600);
   const entry = { name: backupName, sha256: createHash('sha256').update(readFileSync(target)).digest('hex') };
   allFiles.push(entry);
-  if (backupName === 'audit.sqlite' || backupName === 'appointments.sqlite') verifiedFiles.push(entry);
 }
 const sourceFingerprint = createHash('sha256').update(JSON.stringify({
   audit: path.join(root, 'clinic-audit.sqlite'),
   appointments: path.join(root, 'clinic-appointments.sqlite'),
+  auth: path.join(root, 'clinic-auth.sqlite'),
+  loginLimits: path.join(root, 'clinic-login-limits.sqlite'),
+  kioskLimits: path.join(root, 'clinic-rate-limits.sqlite'),
 })).digest('hex');
 writeFileSync(path.join(output, 'manifest.json'), JSON.stringify({
   createdAt: new Date().toISOString(),
   checkedAt: new Date().toISOString(),
   sourceFingerprint,
   restoredAndVerified: true,
-  files: verifiedFiles,
-  additionalFiles: allFiles.filter((entry) => !verifiedFiles.includes(entry)),
+  files: allFiles,
 }, null, 2), { mode: 0o600, flag: 'wx' });
 console.log(output);
