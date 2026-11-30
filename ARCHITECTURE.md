@@ -183,3 +183,5 @@ Ubuntu host and database server are not connected in the current repository. The
 
 `npm run backup` takes online snapshots of all five SQLite stores, verifies isolated restored copies, and writes protected manifests. `npm run restore` refuses existing destinations and revalidates checksums, integrity and the audit chain. Each store records additive, checksum-pinned migrations in `schema_migrations`. A current local receipt can establish only partial operational readiness: scheduling, retention and encrypted off-host recovery still need a deployment-specific configuration. Recovery must rotate session and TOTP secrets before resumed authentication. See the system status runbook.
 
+The Ubuntu staging deployment enables official-database protection. Its five explicit `/data` SQLite paths are validated as distinct approved filenames under `CLINIC_OFFICIAL_DATABASE_DIR`; the application and health check fail closed rather than opening a repository-local, test, temporary, practice, or legacy fallback database.
+

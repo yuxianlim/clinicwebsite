@@ -4,6 +4,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { Secret, TOTP } from 'otpauth';
 import { applySqliteMigrations } from './databaseMigrations.server';
+import { databasePath } from './databasePaths.server';
 
 export const administratorDemoEnabled = () => process.env.NODE_ENV === 'development'
   && process.env.ENABLE_DEVELOPMENT_ADMIN_DEMO === 'true';
@@ -29,7 +30,7 @@ export const verifyAdministratorCredentials = (
   const delta = totp.validate({ token: code, timestamp: now, window: 1 });
   if (delta === null) return false;
   const counter = Math.floor(now / 30_000) + delta;
-  const file = process.env.CLINIC_AUTH_DB_PATH ?? path.join(process.cwd(), '.data', 'clinic-auth.sqlite');
+  const file = databasePath('CLINIC_AUTH_DB_PATH', 'clinic-auth.sqlite');
   mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
   const database = new DatabaseSync(file);
   try {

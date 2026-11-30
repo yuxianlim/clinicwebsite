@@ -6,6 +6,7 @@ import type { AuditEvent, AuditModule, AuditResult } from './auditLog';
 import type { IntegrationSimulationTarget } from './externalIntegrations.server';
 import { initialStaff, patients, type Patient, type StaffMember } from './clinicData';
 import { applySqliteMigrations } from './databaseMigrations.server';
+import { databasePath as configuredDatabasePath } from './databasePaths.server';
 
 const GENESIS_HASH = 'GENESIS';
 const LEGACY_GENESIS_HASH = '0'.repeat(64);
@@ -70,9 +71,7 @@ const safeSummaries: Record<string, string> = {
   'administration:Development Simulation recorded': 'A development-only fictional integration payload was processed; no external system or physical device was contacted.',
 };
 
-const databasePath = process.env.AUDIT_LOG_DB_PATH
-  ? path.resolve(process.env.AUDIT_LOG_DB_PATH)
-  : path.join(process.cwd(), '.data', 'clinic-audit.sqlite');
+const databasePath = configuredDatabasePath('AUDIT_LOG_DB_PATH', 'clinic-audit.sqlite');
 const globalDatabase = globalThis as typeof globalThis & { clinicAuditDatabase?: DatabaseSync };
 
 type AuditRow = {

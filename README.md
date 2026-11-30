@@ -141,6 +141,8 @@ Use `npm ci`, `npm test`, `npm run lint`, and `npm run build` with Node.js 22.16
 
 Every SQLite store maintains a `schema_migrations` ledger with a stable migration identifier, SHA-256 checksum, and UTC application timestamp. Migrations are additive and transactional; a changed checksum fails closed instead of silently rewriting an applied migration.
 
+Protected deployments set `CLINIC_REQUIRE_OFFICIAL_DATABASE=true` and `CLINIC_OFFICIAL_DATABASE_DIR` to the durable database directory. In that mode all five database path variables are mandatory, absolute, distinct, inside the approved directory, and must use the approved filenames. Missing, renamed, fallback, test, temporary, or practice paths fail closed; the health endpoint also requires every official store to be readable and writable. Development keeps the ignored `.data` defaults only when protected mode is disabled.
+
 See [SYSTEM_STATUS_RUNBOOK.md](SYSTEM_STATUS_RUNBOOK.md) for the remaining integration requirements and the checks completed in this environment.
 
 ## Responsive UI checks
