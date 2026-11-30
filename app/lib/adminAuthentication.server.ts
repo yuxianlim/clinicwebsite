@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { Secret, TOTP } from 'otpauth';
+import { applySqliteMigrations } from './databaseMigrations.server';
 
 export const administratorDemoEnabled = () => process.env.NODE_ENV === 'development'
   && process.env.ENABLE_DEVELOPMENT_ADMIN_DEMO === 'true';
@@ -33,6 +34,7 @@ export const verifyAdministratorCredentials = (
   const database = new DatabaseSync(file);
   try {
     database.exec('PRAGMA busy_timeout = 5000; CREATE TABLE IF NOT EXISTS consumed_admin_totp (credential TEXT PRIMARY KEY, counter INTEGER NOT NULL)');
+    applySqliteMigrations(database, [{ id: 'auth-001-baseline', sql: 'CREATE INDEX IF NOT EXISTS consumed_admin_totp_counter ON consumed_admin_totp(counter);' }]);
     const credential = createHash('sha256').update(process.env.CLINIC_ADMIN_TOTP_SECRET!).digest('hex');
     const result = database.prepare(`
       INSERT INTO consumed_admin_totp(credential, counter) VALUES (?, ?)

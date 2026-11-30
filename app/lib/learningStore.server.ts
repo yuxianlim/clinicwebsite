@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 import { learningDatabase, appendLearningAudit } from './auditStore.server';
 import { demoCourses, demoAnswerKey } from './demoCourses.server';
+import { applySqliteMigrations } from './databaseMigrations.server';
 import { attemptsPerBlock, learningBlockPrice, passingPercent, retryWaitMs, type LearningAccount } from './learningPolicy';
 import { fictionalWorkflowEnabled } from './deploymentMode';
 
@@ -37,6 +38,12 @@ const db = () => {
     CREATE TABLE IF NOT EXISTS learning_fixture_purchases (purchase_id TEXT PRIMARY KEY REFERENCES learning_purchases(id));
     CREATE TABLE IF NOT EXISTS learning_fixture_runs (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES learning_users(id));
   `);
+  applySqliteMigrations(database, [{ id: 'learning-001-query-indexes', sql: `
+    CREATE INDEX IF NOT EXISTS learning_purchases_user_course ON learning_purchases(user_id, course_id);
+    CREATE INDEX IF NOT EXISTS learning_attempts_purchase_time ON learning_attempts(purchase_id, occurred_at);
+    CREATE INDEX IF NOT EXISTS learning_sessions_user_expiry ON learning_sessions(user_id, expires_at);
+  ` }]);
+  database.exec('PRAGMA foreign_keys = ON;');
   return database;
 };
 const atomic = <T>(work: () => T): T => {

@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import type { AuditEvent, AuditModule, AuditResult } from './auditLog';
 import type { IntegrationSimulationTarget } from './externalIntegrations.server';
 import { initialStaff, patients, type Patient, type StaffMember } from './clinicData';
+import { applySqliteMigrations } from './databaseMigrations.server';
 
 const GENESIS_HASH = 'GENESIS';
 const LEGACY_GENESIS_HASH = '0'.repeat(64);
@@ -271,6 +272,12 @@ const getDatabase = () => {
   if (!simulationColumns.some((column) => column.name === 'source')) {
     database.exec("ALTER TABLE integration_simulation_checks ADD COLUMN source TEXT NOT NULL DEFAULT 'Development Simulation'");
   }
+  applySqliteMigrations(database, [{ id: 'audit-001-query-indexes', sql: `
+    CREATE INDEX IF NOT EXISTS audit_log_module_action_time ON audit_log(module, action, occurred_at);
+    CREATE INDEX IF NOT EXISTS audit_log_related_record ON audit_log(related_record_id);
+    CREATE INDEX IF NOT EXISTS ceu_enrollments_status_created ON ceu_enrollments(status, created_at);
+  ` }]);
+  database.exec('PRAGMA foreign_keys = ON;');
   const insertPatient = database.prepare(`
     INSERT OR IGNORE INTO clinic_patients
       (id, first_name, last_name, status, last_visit, phone, normalized_phone, visit_history)

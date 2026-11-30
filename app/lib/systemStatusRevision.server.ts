@@ -27,7 +27,9 @@ export const systemStatusRevision = async () => {
       .filter((entry) => entry.isDirectory() && /^\d+-[0-9a-f-]{36}$/.test(entry.name))
       .map((entry) => entry.name).sort();
     const latest = backupNames.at(-1);
-    if (latest) files.push(...['manifest.json', 'audit.sqlite', 'appointments.sqlite'].map((name) => path.join(root, latest, name)));
+    if (latest) files.push(...[
+      'manifest.json', 'audit.sqlite', 'appointments.sqlite', 'auth.sqlite', 'loginLimits.sqlite', 'kioskLimits.sqlite',
+    ].map((name) => path.join(root, latest, name)));
   } catch { /* Missing backups are part of the stable revision, not a successful backup. */ }
   const configuration = [
     'NODE_ENV', 'APP_DEPLOYMENT_MODE', 'ENABLE_FICTIONAL_STAGING_WORKFLOWS', 'ENABLE_DEVELOPMENT_ADMIN_DEMO', 'ENABLE_DEVELOPMENT_INTEGRATION_SIMULATORS', 'ENABLE_DEVELOPMENT_CEU_DEMO',
