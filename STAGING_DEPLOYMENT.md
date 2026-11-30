@@ -16,6 +16,10 @@ This prepares `aven.sean.tcmusa.ai` for a single Ubuntu server. It does not depl
 3. Commit the workflow only when ready. Run it manually once and inspect all checks and the image digest. Do not add personal SSH keys.
 4. Initial release discovery uses the unauthenticated public GitHub API, and Ubuntu pulls the public GHCR image without logging in. Do not put a GitHub or GHCR token in `/etc/aven-staging/deploy.env`. Anonymous API capacity is limited, so the script backs off on failures and rate limits.
 
+### Protected automatic promotion
+
+Staging changes are proposed from a dedicated branch and merged with GitHub's native squash auto-merge only when the protected `validate` check passes and every conversation is resolved. Pull-request validation has read-only repository permission, receives no deployment secrets, and builds its image with publishing disabled. The package-write `publish` job is restricted to trusted commits already merged into `master`; the Ubuntu timer then discovers only successful `master` releases and deploys their immutable image digest. Never enable auto-merge on an unrelated dependency or maintenance pull request without reviewing its complete scope.
+
 ## 3. Ubuntu: prepare, but do not run these steps until approved
 
 1. Install Docker Engine with the Compose plugin using the school-approved method. Create a dedicated `aven-deploy` system user with only the Docker access the school accepts (Docker access is root-equivalent).
