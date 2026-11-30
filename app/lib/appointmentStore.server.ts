@@ -33,7 +33,6 @@ export const isValidAppointmentDate = (value: string) => {
     && parsed.toISOString().slice(0, 10) === value
     && value >= getClinicDate();
 };
-
 export const isValidAppointmentTime = (value: string) => {
   const match = /^(1[0-2]|[1-9]):(00|30) (AM|PM)$/.exec(value);
   if (!match) return false;

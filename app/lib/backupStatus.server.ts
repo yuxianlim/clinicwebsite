@@ -35,4 +35,3 @@ export const latestVerifiedBackup = async () => {
     return { checkedAt: receipt.checkedAt };
   } catch { return null; }
 };
-

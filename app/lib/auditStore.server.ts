@@ -19,7 +19,6 @@ const services: Record<AuditModule, { actorId: string; role: string }> = {
   administration: { actorId: 'clinic-admin-management', role: 'administrator' },
   billing: { actorId: 'clinic-demo-billing', role: 'service' },
 };
-
 const safeSummaries: Record<string, string> = {
   'appointments:Appointment created': 'An appointment was added to the clinic schedule.',
   'appointments:Appointment changed': 'An appointment was changed in the clinic schedule.',

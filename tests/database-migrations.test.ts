@@ -24,4 +24,3 @@ test('SQLite migrations are transactional, idempotent, timestamped, and checksum
     rmSync(root, { recursive: true, force: true });
   }
 });
-

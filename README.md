@@ -186,4 +186,3 @@ The CEU dashboard now recognizes successful handler setup from an atomic pending
 ## NFC reader and local demo alerts
 
 The chosen NFC reader is the ACS ACR1252U. The kiosk now supports a fictional card-token input path through appointment access and stored check-in; this is distinct from physical PC/SC reader access, which still needs the connected Windows device and a native bridge. The selected NTAG213 cards can be exercised through an explicitly simulated ACR1252U tap. Run demo setup supplies a separate card-test patient/token and a local alert-inbox event. The protected local inbox stores allowlisted operational demo events with matching receipts, without contacting external notification services. See [NFC_AND_BILLING_REQUIREMENTS.md](NFC_AND_BILLING_REQUIREMENTS.md) for the implemented clinic rules, demo staff credentials and live deployment requirements.
-

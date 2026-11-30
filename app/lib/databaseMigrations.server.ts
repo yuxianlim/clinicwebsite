@@ -32,4 +32,3 @@ export const applySqliteMigrations = (database: DatabaseSync, migrations: Sqlite
     }
   }
 };
-

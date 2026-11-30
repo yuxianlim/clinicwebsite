@@ -45,4 +45,3 @@ export const verifyAdministratorCredentials = (
     return result.changes === 1;
   } finally { database.close(); }
 };
-
