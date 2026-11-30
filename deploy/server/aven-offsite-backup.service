@@ -1,0 +1,20 @@
+[Unit]
+Description=Copy verified Aven backups to encrypted off-site storage
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+EnvironmentFile=-/etc/aven-staging/offsite-backup.conf
+LoadCredential=restic_repository:/etc/aven-staging/credentials/restic_repository
+LoadCredential=restic_password:/etc/aven-staging/credentials/restic_password
+LoadCredential=monitoring_token:/etc/aven-staging/credentials/monitoring_token
+ExecStart=/opt/aven-staging/deploy/server/offsite-backup.sh
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadOnlyPaths=/opt/aven-staging/state/backups
+ReadWritePaths=/var/lib/aven-staging

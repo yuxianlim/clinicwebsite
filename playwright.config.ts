@@ -35,7 +35,7 @@ export default defineConfig({
       CLINIC_LOGIN_RATE_LIMIT_DB_PATH: path.join(data, 'login-limits.sqlite'),
       AUDIT_LOG_DB_PATH: path.join(data, 'audit.sqlite'), CLINIC_APPOINTMENTS_DB_PATH: path.join(data, 'appointments.sqlite'),
       KIOSK_RATE_LIMIT_DB_PATH: path.join(data, 'kiosk-limits.sqlite'), CLINIC_AUTH_DB_PATH: path.join(data, 'auth.sqlite'),
-      CLINIC_BACKUP_DIR: path.join(data, 'backups'), STRIPE_SECRET_KEY: '', NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: '', STRIPE_WEBHOOK_SECRET: 'whsec_playwright_local_fixture',
+      CLINIC_BACKUP_DIR: path.join(data, 'backups'), STRIPE_SECRET_KEY: '', STRIPE_PUBLISHABLE_KEY: '', STRIPE_WEBHOOK_SECRET: 'whsec_playwright_local_fixture',
       ENABLE_DEVELOPMENT_CEU_DEMO: 'true',
       UBUNTU_HOST_HEALTH_URL: '', DATABASE_SERVER_HEALTH_URL: '',
     },

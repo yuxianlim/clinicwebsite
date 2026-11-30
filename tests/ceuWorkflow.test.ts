@@ -56,7 +56,7 @@ test("CEU handler, durable setup evidence, and signed enrollment are consistent"
   const values = {
     AUDIT_LOG_DB_PATH: path.join(root, "audit.sqlite"),
     STRIPE_SECRET_KEY: `sk_test_${randomBytes(16).toString("hex")}`,
-    NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: `pk_test_${randomBytes(16).toString("hex")}`,
+    STRIPE_PUBLISHABLE_KEY: `pk_test_${randomBytes(16).toString("hex")}`,
     STRIPE_WEBHOOK_SECRET: randomBytes(32).toString("hex"),
   };
   const before = new Map(
@@ -133,7 +133,7 @@ test("CEU handler, durable setup evidence, and signed enrollment are consistent"
     await t.test(
       "missing or mismatched keys cannot create setup evidence",
       async () => {
-        process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY =
+        process.env.STRIPE_PUBLISHABLE_KEY =
           "pk_live_mismatched_fixture";
         assert.equal((await setup.POST(request())).status, 503);
         assert.equal(create.mock.callCount(), 0);
@@ -141,8 +141,8 @@ test("CEU handler, durable setup evidence, and signed enrollment are consistent"
           store.getLatestCeuPaymentSetup(stripeConfiguration().scope),
           null,
         );
-        process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY =
-          values.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
+        process.env.STRIPE_PUBLISHABLE_KEY =
+          values.STRIPE_PUBLISHABLE_KEY;
       },
     );
     await t.test(

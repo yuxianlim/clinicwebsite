@@ -34,7 +34,7 @@ test('application API workflows use protected sessions, durable records, and ver
     STRIPE_WEBHOOK_SECRET: webhookSecret,
   };
   // Explicitly prevent inherited provider configuration from turning fixtures into external operations.
-  for (const name of ['STRIPE_SECRET_KEY', 'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY', 'UBUNTU_HOST_HEALTH_URL', 'DATABASE_SERVER_HEALTH_URL', 'KIOSK_TRUSTED_IP_HEADER']) delete environment[name as keyof typeof environment];
+  for (const name of ['STRIPE_SECRET_KEY', 'STRIPE_PUBLISHABLE_KEY', 'UBUNTU_HOST_HEALTH_URL', 'DATABASE_SERVER_HEALTH_URL', 'KIOSK_TRUSTED_IP_HEADER']) delete environment[name as keyof typeof environment];
   const child = spawn(process.execPath, [path.join(process.cwd(), 'node_modules/next/dist/bin/next'), 'dev', '--hostname', '127.0.0.1', '--port', String(port)], {
     cwd: process.cwd(), env: environment, stdio: ['ignore', 'pipe', 'pipe'], detached: true,
   });

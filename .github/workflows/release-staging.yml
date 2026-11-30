@@ -2,6 +2,8 @@ name: Test and build staging image
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [master]
   push:
     branches: [master]
 
@@ -11,7 +13,7 @@ concurrency:
 
 jobs:
   validate:
-    if: github.repository == 'yuxianlim/clinicwebsite' && github.ref == 'refs/heads/master'
+    if: github.repository == 'yuxianlim/clinicwebsite'
     runs-on: ubuntu-24.04
     permissions:
       contents: read

@@ -3,7 +3,7 @@ import { restrictedFictionalStagingEnabled } from "./deploymentMode";
 
 export const stripeConfiguration = () => {
   const secret = process.env.STRIPE_SECRET_KEY ?? "";
-  const publishable = process.env.STRIPE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "";
+  const publishable = process.env.STRIPE_PUBLISHABLE_KEY ?? "";
   const mode =
     secret.startsWith("sk_test_") && publishable.startsWith("pk_test_")
       ? "test"
@@ -31,5 +31,18 @@ export const stagingStripeSandboxConfigured = () => {
 };
 
 export const sandboxPublishableKey = () => stripeConfiguration().mode === "test"
-  ? (process.env.STRIPE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? null)
+  ? (process.env.STRIPE_PUBLISHABLE_KEY ?? null)
   : null;
+
+/** Stripe's publishable key is returned by authenticated/runtime APIs only.
+ * NEXT_PUBLIC variables are deliberately rejected because Next.js freezes them at build time. */
+export const stripeConfigurationErrors = () => {
+  const errors: string[] = [];
+  if (process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY) errors.push('NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY must be removed; use server-only STRIPE_PUBLISHABLE_KEY.');
+  const secret = process.env.STRIPE_SECRET_KEY ?? '';
+  const publishable = process.env.STRIPE_PUBLISHABLE_KEY ?? '';
+  if (!secret || !publishable) errors.push('Matching Stripe secret and publishable keys are required.');
+  else if (!stripeConfiguration().mode) errors.push('Stripe secret and publishable key modes do not match.');
+  if (/^(?:sk_|rk_)/.test(publishable)) errors.push('A Stripe secret or restricted key cannot be used as the publishable key.');
+  return errors;
+};

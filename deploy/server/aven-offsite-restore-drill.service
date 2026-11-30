@@ -1,0 +1,18 @@
+[Unit]
+Description=Verify the latest encrypted off-site Aven backup in isolation
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+EnvironmentFile=-/etc/aven-staging/offsite-backup.conf
+LoadCredential=restic_repository:/etc/aven-staging/credentials/restic_repository
+LoadCredential=restic_password:/etc/aven-staging/credentials/restic_password
+ExecStart=/opt/aven-staging/deploy/server/offsite-restore-drill.sh
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/tmp

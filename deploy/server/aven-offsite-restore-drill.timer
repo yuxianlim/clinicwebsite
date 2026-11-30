@@ -1,0 +1,11 @@
+[Unit]
+Description=Monthly encrypted off-site Aven restore drill
+
+[Timer]
+OnCalendar=monthly
+Persistent=true
+RandomizedDelaySec=6h
+Unit=aven-offsite-restore-drill.service
+
+[Install]
+WantedBy=timers.target

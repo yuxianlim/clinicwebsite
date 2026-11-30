@@ -32,6 +32,18 @@ Approximately every five minutes, the Ubuntu timer invokes the serialized deploy
 
 The health route reports only service/mode status. It fails unless persistent storage can actually create/delete a probe file, the proxy/origin settings contain no placeholders, restricted fictional staging mode is active, administrator password+TOTP configuration is present, and matching Stripe sandbox keys/webhook secret are configured.
 
+## Host hardening
+
+`deploy/server/harden-host.sh` installs the reviewed SSH drop-in and Fail2ban jail, then enables a default-deny UFW policy. Supply the actual administrative CIDR and trusted proxy address only after observing them from the Ubuntu console; an assumed CIDR can lock out SSH. Keep a verified console or second SSH session during changes. The policy disables root, password, and keyboard-interactive SSH login and grants SSH only to `sean`. Do not run the script until its three network inputs have been independently confirmed.
+
+## Encrypted off-site recovery
+
+The Restic units use systemd `LoadCredential` rather than environment variables for the repository, encryption password, and monitoring token. Install root-owned credential files under `/etc/aven-staging/credentials/`, configure a repository physically outside this host, initialize it, and enable `aven-offsite-backup.timer`. The daily job copies only an application-created verified snapshot, applies 14 daily/8 weekly/12 monthly retention, prunes, checks repository data, and emits an allowlisted critical failure event when monitoring is configured.
+
+Enable `aven-offsite-restore-drill.timer` only after setting `RESTORE_VERIFIER_IMAGE` to the immutable deployed application digest. Its monthly job restores into a disposable directory, verifies checksums and SQLite integrity in a read-only/network-isolated container, and deletes only that generated drill directory. Record successful separate-host recovery before setting `OFFSITE_BACKUP_VERIFIED=true`; a timer success on the source host alone is insufficient.
+
+Example credential creation (perform on Ubuntu without placing values in shell history): use `systemd-creds encrypt` or the organization's approved secret manager to provision `restic_repository`, `restic_password`, and `monitoring_token`. Never commit or paste their contents.
+
 ## Proposed isolated Linux/Docker validation on the existing Ubuntu server
 
 Do this only after review, in a dedicated temporary directory; do not touch `/opt/aven-staging`, systemd, port 80, or the live state directory.

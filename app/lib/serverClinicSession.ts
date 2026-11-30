@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { fictionalDataSource, restrictedFictionalStagingEnabled } from './deploymentMode';
+import { permissionsForRole, type ClinicPermission } from './authorization.server';
 
 const SESSION_COOKIE = 'clinic_admin_session';
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
@@ -13,7 +14,7 @@ interface ServerClinicSession {
   sessionId: string;
   role: 'admin';
   authenticationMethod: 'password-totp' | 'development-demo';
-  permissions: ['audit-log:read'];
+  permissions: ClinicPermission[];
   expiresAt: number;
 }
 
@@ -26,7 +27,7 @@ export const createAdminSession = (authenticationMethod: ServerClinicSession['au
     sessionId: randomUUID(),
     role: 'admin',
     authenticationMethod,
-    permissions: ['audit-log:read'],
+    permissions: permissionsForRole('administrator'),
     expiresAt: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
   };
   const payload = Buffer.from(JSON.stringify(session)).toString('base64url');
@@ -51,7 +52,7 @@ export const verifyAdminSession = (token?: string) => {
       || !['password-totp', 'development-demo'].includes(session.authenticationMethod)
       || (process.env.NODE_ENV === 'production' && session.authenticationMethod !== 'password-totp')
       || !Array.isArray(session.permissions)
-      || !session.permissions.includes('audit-log:read')
+      || !session.permissions.includes('audit:read')
       || typeof session.sessionId !== 'string'
       || !Number.isSafeInteger(session.expiresAt)
       || session.expiresAt <= Math.floor(Date.now() / 1000)

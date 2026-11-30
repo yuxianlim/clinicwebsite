@@ -80,6 +80,12 @@ Configure these server-only variables for production administrator access and St
 
 Put production values in the deployment's server-only environment configuration. Real administrator authentication requires the configured session secret in development as well. Only the explicit development demo may use a generated process-local secret. Never send secrets to the browser or commit them.
 
+`STRIPE_PUBLISHABLE_KEY` is intentionally server-only even though its value is safe for Stripe.js. Authenticated/runtime APIs return it where needed, allowing one immutable image to be promoted without Next.js freezing `NEXT_PUBLIC_*` values at build time. `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` is rejected by production readiness checks, and secret/restricted Stripe keys are never valid publishable-key values.
+
+Server authorization defines separate administrator, clinical-staff, billing-staff, auditor, and kiosk-device roles with explicit permission grants. A signed role or browser state is never sufficient by itself: every protected route must verify the server session and required permission. Only administrator and fictional billing sessions are currently issued; live provisioning for the other roles remains disabled until an identity provider is selected.
+
+Setting `APP_DEPLOYMENT_MODE=clinical-production` activates a fail-closed startup gate. Startup is refused unless administrator MFA, official database protection, a patient identity provider, external monitoring, encrypted off-site recovery with a recorded restore drill, systemd credential delivery, and matched Stripe configuration are present. This gate prevents accidental production use; it is not a substitute for HIPAA/PCI contracts, policies, training, or risk assessment.
+
 Administrator sign-in verifies configured email/password credentials plus a replay-protected TOTP code before creating an eight-hour signed HttpOnly session. Login attempts share an eight-attempt/minute budget. The optional development demo is explicitly flagged and cannot run in production. Patient sign-in remains a demo. Configure Stripe to send `payment_intent.succeeded`, `payment_intent.payment_failed`, `payment_intent.processing`, and `payment_intent.canceled` events to `/api/stripe/webhook`. Keep the webhook signing secret server-side. The CEU screen reports enrollment only after the server observes and persists a matching signed successful-payment event. Certificates are not issued; course completion or attendance must be verified separately before issuing one.
 
 ## Development / System Status
