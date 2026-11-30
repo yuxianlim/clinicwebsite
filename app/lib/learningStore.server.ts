@@ -66,7 +66,7 @@ const paidPurchase = (userId: string, courseId: string) => {
 
 export const createLearner = (name: string, email: string, password: string) => {
   if (!name.trim() || name.length > 100 || /[\u0000-\u001f]/.test(name) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || password.length < 12 || password.length > 128)
-    return fail('Enter your name, a valid email and a password of 12–128 characters.');
+    return fail('Enter your name, a valid email and a password of 12â€“128 characters.');
   const salt = randomBytes(16).toString('hex');
   const user = { id: randomUUID(), name: name.trim(), email: email.trim().toLowerCase(), password: `${salt}:${scryptSync(password, salt, 64).toString('hex')}` };
   try { db().prepare('INSERT INTO learning_users VALUES (?, ?, ?, ?)').run(user.id, user.name, user.email, user.password); }
@@ -259,3 +259,4 @@ export const seedLearningFixtures = () => {
   submitLearningExam(result.user.id, result.course.id, demoAnswerKey, result.purchase.id);
   return { email: result.user.email, password: result.password, courseId: result.course.id };
 };
+

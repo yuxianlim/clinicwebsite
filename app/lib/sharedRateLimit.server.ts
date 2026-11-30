@@ -49,3 +49,4 @@ export class SharedRateLimiter {
 
   close() { this.database.close(); }
 }
+

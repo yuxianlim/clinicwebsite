@@ -8,10 +8,9 @@ import { normalizePhone, type Patient } from './clinicData';
 import type { Appointment } from '@/app/context/BookingContext';
 import { isDemoBookingBlocked } from './demoBilling.server';
 import { applySqliteMigrations } from './databaseMigrations.server';
+import { databasePath as configuredDatabasePath } from './databasePaths.server';
 
-const databasePath = process.env.CLINIC_APPOINTMENTS_DB_PATH
-  ? path.resolve(process.env.CLINIC_APPOINTMENTS_DB_PATH)
-  : path.join(process.cwd(), '.data', 'clinic-appointments.sqlite');
+const databasePath = configuredDatabasePath('CLINIC_APPOINTMENTS_DB_PATH', 'clinic-appointments.sqlite');
 const globalDatabase = globalThis as typeof globalThis & { clinicAppointmentsDatabase?: DatabaseSync };
 
 export class InvalidAppointmentError extends Error {}
@@ -34,7 +33,6 @@ export const isValidAppointmentDate = (value: string) => {
     && parsed.toISOString().slice(0, 10) === value
     && value >= getClinicDate();
 };
-
 export const isValidAppointmentTime = (value: string) => {
   const match = /^(1[0-2]|[1-9]):(00|30) (AM|PM)$/.exec(value);
   if (!match) return false;
@@ -361,3 +359,4 @@ export const cancelAppointment = (id: string): Appointment => {
     throw error;
   }
 };
+

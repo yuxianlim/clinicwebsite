@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
+import { officialDatabaseConfiguration } from './databasePaths.server';
 
 export type BackupSources = { audit: string; appointments: string; auth: string; loginLimits: string; kioskLimits: string };
 export type BackupReceipt = {
@@ -10,13 +11,7 @@ export type BackupReceipt = {
   files: { name: string; sha256: string }[];
 };
 export const digest = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
-export const backupSources = (): BackupSources => ({
-  audit: process.env.AUDIT_LOG_DB_PATH ?? path.join(/* turbopackIgnore: true */ process.cwd(), '.data', 'clinic-audit.sqlite'),
-  appointments: process.env.CLINIC_APPOINTMENTS_DB_PATH ?? path.join(/* turbopackIgnore: true */ process.cwd(), '.data', 'clinic-appointments.sqlite'),
-  auth: process.env.CLINIC_AUTH_DB_PATH ?? path.join(/* turbopackIgnore: true */ process.cwd(), '.data', 'clinic-auth.sqlite'),
-  loginLimits: process.env.CLINIC_LOGIN_RATE_LIMIT_DB_PATH ?? path.join(/* turbopackIgnore: true */ process.cwd(), '.data', 'clinic-login-limits.sqlite'),
-  kioskLimits: process.env.KIOSK_RATE_LIMIT_DB_PATH ?? path.join(/* turbopackIgnore: true */ process.cwd(), '.data', 'clinic-rate-limits.sqlite'),
-});
+export const backupSources = (): BackupSources => officialDatabaseConfiguration();
 export const backupDirectory = () => process.env.CLINIC_BACKUP_DIR ?? path.join(/* turbopackIgnore: true */ process.cwd(), '.data', 'backups');
 export const sourceFingerprint = (sources: BackupSources) => digest(JSON.stringify(sources));
 

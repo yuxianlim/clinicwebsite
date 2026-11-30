@@ -9,6 +9,8 @@ services:
       ENABLE_FICTIONAL_STAGING_WORKFLOWS: "true"
       STAGING_PUBLIC_ORIGIN: https://aven.sean.tcmusa.ai
       CLINIC_DATA_DIR: /data
+      CLINIC_REQUIRE_OFFICIAL_DATABASE: "true"
+      CLINIC_OFFICIAL_DATABASE_DIR: /data
       AUDIT_LOG_DB_PATH: /data/clinic-audit.sqlite
       CLINIC_APPOINTMENTS_DB_PATH: /data/clinic-appointments.sqlite
       CLINIC_AUTH_DB_PATH: /data/clinic-auth.sqlite

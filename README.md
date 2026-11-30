@@ -1,43 +1,43 @@
-# 中医诊所网站
+# ä¸­åŒ»è¯Šæ‰€ç½‘ç«™
 
-这是一个现代的中医诊所单页响应式网站，使用 Next.js 和 Tailwind CSS 构建。
+è¿™æ˜¯ä¸€ä¸ªçŽ°ä»£çš„ä¸­åŒ»è¯Šæ‰€å•é¡µå“åº”å¼ç½‘ç«™ï¼Œä½¿ç”¨ Next.js å’Œ Tailwind CSS æž„å»ºã€‚
 
-## 功能特点
+## åŠŸèƒ½ç‰¹ç‚¹
 
-- 现代、优雅、简约的设计
-- 粘性导航栏
-- 平滑滚动
-- 移动优先响应式设计
-- 预约挂号表单
-- 服务与治疗介绍
-- 医师介绍
-- 患者评价（可滚动查看）
-- 地点与营业时间
+- çŽ°ä»£ã€ä¼˜é›…ã€ç®€çº¦çš„è®¾è®¡
+- ç²˜æ€§å¯¼èˆªæ 
+- å¹³æ»‘æ»šåŠ¨
+- ç§»åŠ¨ä¼˜å…ˆå“åº”å¼è®¾è®¡
+- é¢„çº¦æŒ‚å·è¡¨å•
+- æœåŠ¡ä¸Žæ²»ç–—ä»‹ç»
+- åŒ»å¸ˆä»‹ç»
+- æ‚£è€…è¯„ä»·ï¼ˆå¯æ»šåŠ¨æŸ¥çœ‹ï¼‰
+- åœ°ç‚¹ä¸Žè¥ä¸šæ—¶é—´
 
-## 技术栈
+## æŠ€æœ¯æ ˆ
 
 - Next.js 16
 - React
 - TypeScript
 - Tailwind CSS
 
-## 运行项目
+## è¿è¡Œé¡¹ç›®
 
-首先，安装依赖：
+é¦–å…ˆï¼Œå®‰è£…ä¾èµ–ï¼š
 
 ```bash
 npm install
 ```
 
-然后，启动开发服务器：
+ç„¶åŽï¼Œå¯åŠ¨å¼€å‘æœåŠ¡å™¨ï¼š
 
 ```bash
 npm run dev
 ```
 
-打开 [http://localhost:3000](http://localhost:3000) 查看结果。
+æ‰“å¼€ [http://localhost:3000](http://localhost:3000) æŸ¥çœ‹ç»“æžœã€‚
 
-## 构建生产版本
+## æž„å»ºç”Ÿäº§ç‰ˆæœ¬
 
 ```bash
 npm run build
@@ -141,11 +141,13 @@ Use `npm ci`, `npm test`, `npm run lint`, and `npm run build` with Node.js 22.16
 
 Every SQLite store maintains a `schema_migrations` ledger with a stable migration identifier, SHA-256 checksum, and UTC application timestamp. Migrations are additive and transactional; a changed checksum fails closed instead of silently rewriting an applied migration.
 
+Protected deployments set `CLINIC_REQUIRE_OFFICIAL_DATABASE=true` and `CLINIC_OFFICIAL_DATABASE_DIR` to the durable database directory. In that mode all five database path variables are mandatory, absolute, distinct, inside the approved directory, and must use the approved filenames. Missing, renamed, fallback, test, temporary, or practice paths fail closed; the health endpoint also requires every official store to be readable and writable. Development keeps the ignored `.data` defaults only when protected mode is disabled.
+
 See [SYSTEM_STATUS_RUNBOOK.md](SYSTEM_STATUS_RUNBOOK.md) for the remaining integration requirements and the checks completed in this environment.
 
 ## Responsive UI checks
 
-`npm run test:ui` runs Chromium checks at 320, 390, 768, 1024 and 1440 pixels wide, plus an 844×390 landscape phone. It covers the public site, booking/sign-in/detail dialogs, all kiosk states, and every dashboard section. Checks include document overflow, dialog bounds and keyboard focus, long names/IDs, mobile navigation, status search and expanded evidence. Management and kiosk layout fixtures are fictional browser responses; these checks do not claim provider connectivity or change clinic records.
+`npm run test:ui` runs Chromium checks at 320, 390, 768, 1024 and 1440 pixels wide, plus an 844Ã—390 landscape phone. It covers the public site, booking/sign-in/detail dialogs, all kiosk states, and every dashboard section. Checks include document overflow, dialog bounds and keyboard focus, long names/IDs, mobile navigation, status search and expanded evidence. Management and kiosk layout fixtures are fictional browser responses; these checks do not claim provider connectivity or change clinic records.
 
 The runner uses system Chromium when available, or `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. Otherwise install the standard browser with `npx playwright install chromium`. Stop an existing Next.js development server before running the checks, because Next.js uses a development build lock. The test server uses isolated database paths; its fixture database directory is removed afterward. Screenshots are saved under ignored `test-results/responsive` directories.
 

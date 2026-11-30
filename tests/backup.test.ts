@@ -84,3 +84,4 @@ test('a missing source cannot create a misleading successful backup', async () =
     }, path.join(root, 'backups')));
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+

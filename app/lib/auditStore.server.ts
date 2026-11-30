@@ -6,6 +6,7 @@ import type { AuditEvent, AuditModule, AuditResult } from './auditLog';
 import type { IntegrationSimulationTarget } from './externalIntegrations.server';
 import { initialStaff, patients, type Patient, type StaffMember } from './clinicData';
 import { applySqliteMigrations } from './databaseMigrations.server';
+import { databasePath as configuredDatabasePath } from './databasePaths.server';
 
 const GENESIS_HASH = 'GENESIS';
 const LEGACY_GENESIS_HASH = '0'.repeat(64);
@@ -18,7 +19,6 @@ const services: Record<AuditModule, { actorId: string; role: string }> = {
   administration: { actorId: 'clinic-admin-management', role: 'administrator' },
   billing: { actorId: 'clinic-demo-billing', role: 'service' },
 };
-
 const safeSummaries: Record<string, string> = {
   'appointments:Appointment created': 'An appointment was added to the clinic schedule.',
   'appointments:Appointment changed': 'An appointment was changed in the clinic schedule.',
@@ -56,7 +56,7 @@ const safeSummaries: Record<string, string> = {
   'billing:Demo cancellation recorded': 'A fictional cancellation was recorded and the inclusive 24-hour fee rule evaluated.',
   'billing:Demo treatment completed': 'A fictional treatment completion and its invoice scheduling rule were recorded.',
   'billing:Demo invoice corrected': 'Authorized staff recorded a fictional invoice correction; its original issued amount was preserved.',
-  'billing:Demo attendance recorded': 'A fictional patient’s confirmed attendance reset the consecutive no-show streak; an existing booking block still requires staff removal.',
+  'billing:Demo attendance recorded': 'A fictional patientâ€™s confirmed attendance reset the consecutive no-show streak; an existing booking block still requires staff removal.',
   'authentication:Administrator login succeeded': 'Administrator authentication succeeded.',
   'authentication:Administrator login failed': 'An administrator login attempt failed.',
   'authentication:Administrator logout': 'An administrator session was ended.',
@@ -70,9 +70,7 @@ const safeSummaries: Record<string, string> = {
   'administration:Development Simulation recorded': 'A development-only fictional integration payload was processed; no external system or physical device was contacted.',
 };
 
-const databasePath = process.env.AUDIT_LOG_DB_PATH
-  ? path.resolve(process.env.AUDIT_LOG_DB_PATH)
-  : path.join(process.cwd(), '.data', 'clinic-audit.sqlite');
+const databasePath = configuredDatabasePath('AUDIT_LOG_DB_PATH', 'clinic-audit.sqlite');
 const globalDatabase = globalThis as typeof globalThis & { clinicAuditDatabase?: DatabaseSync };
 
 type AuditRow = {
@@ -867,3 +865,4 @@ export const getAuditStoreStatus = () => {
     chainValid: hasValidAuditChain(events, GENESIS_HASH),
   };
 };
+

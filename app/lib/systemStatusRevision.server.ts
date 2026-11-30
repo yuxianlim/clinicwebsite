@@ -15,7 +15,7 @@ const stamp = async (file: string) => {
  * No records, filenames, credentials or checksums leave this server function. */
 export const systemStatusRevision = async () => {
   const sources = backupSources();
-  const stores = [...Object.values(sources), process.env.KIOSK_RATE_LIMIT_DB_PATH ?? path.join(/* turbopackIgnore: true */ process.cwd(), '.data', 'clinic-rate-limits.sqlite')];
+  const stores = Object.values(sources);
   const files = stores.flatMap((source) => [source, `${source}-wal`]);
   const mode = process.env.NODE_ENV ?? 'development';
   files.push(...['.env', '.env.local', `.env.${mode}`, `.env.${mode}.local`].map((name) => path.join(/* turbopackIgnore: true */ process.cwd(), name)));
@@ -42,3 +42,4 @@ export const systemStatusRevision = async () => {
   const stamps = await Promise.all(files.map(stamp));
   return createHmac('sha256', secret).update(JSON.stringify({ files, stamps, configuration, backupNames })).digest('hex');
 };
+
