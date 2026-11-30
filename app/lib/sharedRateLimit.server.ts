@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { applySqliteMigrations } from './databaseMigrations.server';
 
 /** Shared by workers using the same local SQLite file; not a cross-host store. */
 export class SharedRateLimiter {
@@ -19,6 +20,10 @@ export class SharedRateLimiter {
       CREATE INDEX IF NOT EXISTS request_attempts_bucket_time ON request_attempts(bucket, attempted_at);
       CREATE INDEX IF NOT EXISTS request_attempts_expiry ON request_attempts(attempted_at);
     `);
+    applySqliteMigrations(this.database, [{ id: 'rate-limit-001-baseline', sql: `
+      CREATE INDEX IF NOT EXISTS request_attempts_bucket_time ON request_attempts(bucket, attempted_at);
+      CREATE INDEX IF NOT EXISTS request_attempts_expiry ON request_attempts(attempted_at);
+    ` }]);
   }
 
   consume(bucket: string, now = Date.now()): boolean {
@@ -44,3 +49,4 @@ export class SharedRateLimiter {
 
   close() { this.database.close(); }
 }
+
