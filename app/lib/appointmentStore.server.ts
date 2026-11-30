@@ -8,10 +8,9 @@ import { normalizePhone, type Patient } from './clinicData';
 import type { Appointment } from '@/app/context/BookingContext';
 import { isDemoBookingBlocked } from './demoBilling.server';
 import { applySqliteMigrations } from './databaseMigrations.server';
+import { databasePath as configuredDatabasePath } from './databasePaths.server';
 
-const databasePath = process.env.CLINIC_APPOINTMENTS_DB_PATH
-  ? path.resolve(process.env.CLINIC_APPOINTMENTS_DB_PATH)
-  : path.join(process.cwd(), '.data', 'clinic-appointments.sqlite');
+const databasePath = configuredDatabasePath('CLINIC_APPOINTMENTS_DB_PATH', 'clinic-appointments.sqlite');
 const globalDatabase = globalThis as typeof globalThis & { clinicAppointmentsDatabase?: DatabaseSync };
 
 export class InvalidAppointmentError extends Error {}
