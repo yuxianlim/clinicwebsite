@@ -25,7 +25,7 @@ test('online backup includes WAL writes, restores separately, and detects later 
   const { createAppointment } = await import('../app/lib/appointmentStore.server');
   const { SharedRateLimiter } = await import('../app/lib/sharedRateLimit.server');
   appendAuditEvent({ module: 'appointments', action: 'Appointment created', relatedRecordId: 'backup-test', result: 'success', sessionId: null });
-  createAppointment({ name: 'Fictional Test', contact: '4085550199', date: '2099-01-01', time: '9:00 AM', practitioner: 'æŽåŒ»ç”Ÿ' });
+  createAppointment({ name: 'Fictional Test', contact: '4085550199', date: '2099-01-01', time: '9:00 AM', practitioner: '\u005cu674e\u005cu533b\u005cu751f' });
   for (const file of [sources.loginLimits, sources.kioskLimits]) new SharedRateLimiter(file, 8, 60_000).close();
   const auth = new DatabaseSync(sources.auth);
   auth.exec('CREATE TABLE consumed_admin_totp (credential TEXT PRIMARY KEY, counter INTEGER NOT NULL)');
