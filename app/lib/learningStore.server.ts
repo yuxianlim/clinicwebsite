@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 import { learningDatabase, appendLearningAudit } from './auditStore.server';
 import { demoCourses, demoAnswerKey } from './demoCourses.server';
+import { applySqliteMigrations } from './databaseMigrations.server';
 import { attemptsPerBlock, learningBlockPrice, passingPercent, retryWaitMs, type LearningAccount } from './learningPolicy';
 import { fictionalWorkflowEnabled } from './deploymentMode';
 
@@ -37,6 +38,12 @@ const db = () => {
     CREATE TABLE IF NOT EXISTS learning_fixture_purchases (purchase_id TEXT PRIMARY KEY REFERENCES learning_purchases(id));
     CREATE TABLE IF NOT EXISTS learning_fixture_runs (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES learning_users(id));
   `);
+  applySqliteMigrations(database, [{ id: 'learning-001-query-indexes', sql: `
+    CREATE INDEX IF NOT EXISTS learning_purchases_user_course ON learning_purchases(user_id, course_id);
+    CREATE INDEX IF NOT EXISTS learning_attempts_purchase_time ON learning_attempts(purchase_id, occurred_at);
+    CREATE INDEX IF NOT EXISTS learning_sessions_user_expiry ON learning_sessions(user_id, expires_at);
+  ` }]);
+  database.exec('PRAGMA foreign_keys = ON;');
   return database;
 };
 const atomic = <T>(work: () => T): T => {
@@ -59,7 +66,7 @@ const paidPurchase = (userId: string, courseId: string) => {
 
 export const createLearner = (name: string, email: string, password: string) => {
   if (!name.trim() || name.length > 100 || /[\u0000-\u001f]/.test(name) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || password.length < 12 || password.length > 128)
-    return fail('Enter your name, a valid email and a password of 12–128 characters.');
+    return fail('Enter your name, a valid email and a password of 12â€“128 characters.');
   const salt = randomBytes(16).toString('hex');
   const user = { id: randomUUID(), name: name.trim(), email: email.trim().toLowerCase(), password: `${salt}:${scryptSync(password, salt, 64).toString('hex')}` };
   try { db().prepare('INSERT INTO learning_users VALUES (?, ?, ?, ?)').run(user.id, user.name, user.email, user.password); }
@@ -252,3 +259,4 @@ export const seedLearningFixtures = () => {
   submitLearningExam(result.user.id, result.course.id, demoAnswerKey, result.purchase.id);
   return { email: result.user.email, password: result.password, courseId: result.course.id };
 };
+
