@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import type { AuditEvent, AuditModule, AuditResult } from './auditLog';
 import type { IntegrationSimulationTarget } from './externalIntegrations.server';
 import { initialStaff, patients, type Patient, type StaffMember } from './clinicData';
+import { applySqliteMigrations } from './databaseMigrations.server';
 
 const GENESIS_HASH = 'GENESIS';
 const LEGACY_GENESIS_HASH = '0'.repeat(64);
@@ -55,7 +56,7 @@ const safeSummaries: Record<string, string> = {
   'billing:Demo cancellation recorded': 'A fictional cancellation was recorded and the inclusive 24-hour fee rule evaluated.',
   'billing:Demo treatment completed': 'A fictional treatment completion and its invoice scheduling rule were recorded.',
   'billing:Demo invoice corrected': 'Authorized staff recorded a fictional invoice correction; its original issued amount was preserved.',
-  'billing:Demo attendance recorded': 'A fictional patient’s confirmed attendance reset the consecutive no-show streak; an existing booking block still requires staff removal.',
+  'billing:Demo attendance recorded': 'A fictional patientâ€™s confirmed attendance reset the consecutive no-show streak; an existing booking block still requires staff removal.',
   'authentication:Administrator login succeeded': 'Administrator authentication succeeded.',
   'authentication:Administrator login failed': 'An administrator login attempt failed.',
   'authentication:Administrator logout': 'An administrator session was ended.',
@@ -271,6 +272,12 @@ const getDatabase = () => {
   if (!simulationColumns.some((column) => column.name === 'source')) {
     database.exec("ALTER TABLE integration_simulation_checks ADD COLUMN source TEXT NOT NULL DEFAULT 'Development Simulation'");
   }
+  applySqliteMigrations(database, [{ id: 'audit-001-query-indexes', sql: `
+    CREATE INDEX IF NOT EXISTS audit_log_module_action_time ON audit_log(module, action, occurred_at);
+    CREATE INDEX IF NOT EXISTS audit_log_related_record ON audit_log(related_record_id);
+    CREATE INDEX IF NOT EXISTS ceu_enrollments_status_created ON ceu_enrollments(status, created_at);
+  ` }]);
+  database.exec('PRAGMA foreign_keys = ON;');
   const insertPatient = database.prepare(`
     INSERT OR IGNORE INTO clinic_patients
       (id, first_name, last_name, status, last_visit, phone, normalized_phone, visit_history)
@@ -860,3 +867,4 @@ export const getAuditStoreStatus = () => {
     chainValid: hasValidAuditChain(events, GENESIS_HASH),
   };
 };
+
